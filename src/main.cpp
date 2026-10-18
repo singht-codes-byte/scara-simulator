@@ -1,13 +1,9 @@
-#include<stdio.h>
-#include<conio.h>
-#include<math.h>
-#include<graphics.h>
-#define PI 3.141592
+#include <math.h>
+#include "raylib.h"
 #define N_O_ROT 33
 
 int main()
 {
-	char buffer[100];
 	char o1,o2,o3;
 	int x_cen,y_cen,u,v;
 	int motion_arr[N_O_ROT][3]=
@@ -52,25 +48,12 @@ int main()
 	float j2_l,j2_x,j2_y,j2_phi;	//joint 2
 	float j3_l,j3_x,j3_y,j3_phi;	//joint 3
 	int i,k1,k2,k3;
-	/* request auto detection */
-	int gdriver = DETECT, gmode, errorcode;
 
-	/* initialize graphics mode */
-	initgraph(&gdriver, &gmode, "d:\\tc\\bgi");
+	InitWindow(640, 480, "SCARA Simulator");
+	SetTargetFPS(60);
 
-	/* read result of initialization */
-	errorcode = graphresult();
-
-	if (errorcode != grOk)  /* an error occurred */
-	{
-		 printf("Graphics error: %s\n", grapherrormsg(errorcode));
-		 printf("Press any key to halt:");
-		 getch();
-		 exit(1);             /* return with error code */
-	}
-
-	x_cen=getmaxx()/2;
-	y_cen=getmaxy()/2;
+	x_cen=GetScreenWidth()/2;
+	y_cen=GetScreenHeight()/2;
 
 	/*initialize all joint variable*/
 	j1_l=100;j1_x=j1_l;j1_y=0;j1_phi=0;
@@ -78,7 +61,6 @@ int main()
 	j3_l=10;j3_x=j3_l;j3_y=0;j3_phi=0;
 	i=0;
 
-	circle(x_cen,y_cen,j1_l+j2_l+j3_l+20);
 	/*using forward kinmatics*/
 	/*knowing l1,l2,l3 and theta1,theta2,theta3, calculate end effector*/
 
@@ -93,35 +75,11 @@ int main()
 	i=0;
 	k1=k2=k3=0;
 	o1=o2=o3=0;
-	while(!kbhit())
+	while(!WindowShouldClose() && !IsKeyPressed(KEY_ESCAPE))
 	{
-			setcolor(BLACK);
-			sprintf(buffer,"END EFFECTOR x = %f and y = %f",j3_x+j2_x+j1_x,j3_y+j2_y+j1_y);
-			outtextxy(10,450,buffer);
-			sprintf(buffer,"THETA1 = %f THETA2 = %f THETA3 = %f",j1_phi,j2_phi,j3_phi);
-			outtextxy(10,460,buffer);
-
-			//clear joint 1
-			x=x_cen;
-			y=y_cen;
-			line(x,y,x+j1_x,y-j1_y) ;
-			circle(x,y,3);
-			//clear joint 2
-			x=x+j1_x;
-			y=y-j1_y;
-			line(x,y,x+j2_x,y-j2_y) ;
-			circle(x,y,3);
-			//clear joint 3
-			x=x+j2_x;
-			y=y-j2_y;
-			line(x,y,x+j3_x,y-j3_y);
-			circle(x,y,3);
-			//clear end effector
-//			circle(x+j3_x,y-j3_y,5);
-			x=x+j3_x;
-			y=y-j3_y;
-			line(x,y,x+(20)*cos((-90+j3_phi+j2_phi+j1_phi)*PI/180),y-(20)*sin((-90+j3_phi+j2_phi+j1_phi)*PI/180));
-			line(x,y,x+(20)*cos((90+j3_phi+j2_phi+j1_phi)*PI/180),y-(20)*sin((90+j3_phi+j2_phi+j1_phi)*PI/180));
+			BeginDrawing();
+			ClearBackground(BLACK);
+			DrawCircleLines(x_cen, y_cen, (int)(j1_l+j2_l+j3_l+20), WHITE);
 
 			if((o1==0)&(i<N_O_ROT))	//calculate new position for joint 3
 			{	//joint 3 is dependent on prev j3_phi,j2_phi,j1_phi
@@ -169,49 +127,42 @@ int main()
 				k3=j3_phi;
 			}
 
-			setcolor(WHITE);
-			sprintf(buffer,"END EFFECTOR x = %f and y = %f",j3_x+j2_x+j1_x,j3_y+j2_y+j1_y);
-			outtextxy(10,450,buffer);
-			sprintf(buffer,"THETA1 = %f THETA2 = %f THETA3 = %f",j1_phi,j2_phi,j3_phi);
-			outtextxy(10,460,buffer);
+			DrawText(TextFormat("END EFFECTOR x = %f and y = %f",j3_x+j2_x+j1_x,j3_y+j2_y+j1_y), 10, 450, 10, WHITE);
+			DrawText(TextFormat("THETA1 = %f THETA2 = %f THETA3 = %f",j1_phi,j2_phi,j3_phi), 10, 460, 10, WHITE);
 
 			/*draw joint 1*/
 			x=x_cen;
 			y=y_cen;
-			line(x,y,x+j1_x,y-j1_y) ;
-			circle(x,y,3);
+			DrawLine((int)x, (int)y, (int)(x+j1_x), (int)(y-j1_y), WHITE);
+			DrawCircle((int)x, (int)y, 3, WHITE);
 			/*draw joint 2*/
 			x=x+j1_x;
 			y=y-j1_y;
-			line(x,y,x+j2_x,y-j2_y) ;
-			circle(x,y,3);
+			DrawLine((int)x, (int)y, (int)(x+j2_x), (int)(y-j2_y), WHITE);
+			DrawCircle((int)x, (int)y, 3, WHITE);
 			/*draw joint 3*/
 			x=x+j2_x;
 			y=y-j2_y;
-			line(x,y,x+j3_x,y-j3_y);
-			circle(x,y,3);
+			DrawLine((int)x, (int)y, (int)(x+j3_x), (int)(y-j3_y), WHITE);
+			DrawCircle((int)x, (int)y, 3, WHITE);
 			/*draw end effector*/
-			setcolor(LIGHTMAGENTA);
 //			circle(x+j3_x,y-j3_y,5);
 			x=x+j3_x;
 			y=y-j3_y;
-			line(x,y,x+(20)*cos((-90+j3_phi+j2_phi+j1_phi)*PI/180),y-(20)*sin((-90+j3_phi+j2_phi+j1_phi)*PI/180));
-			line(x,y,x+(20)*cos((90+j3_phi+j2_phi+j1_phi)*PI/180),y-(20)*sin((90+j3_phi+j2_phi+j1_phi)*PI/180));
-			setcolor(LIGHTGREEN);
+			DrawLine((int)x, (int)y, (int)(x+20*cos((-90+j3_phi+j2_phi+j1_phi)*PI/180)), (int)(y-20*sin((-90+j3_phi+j2_phi+j1_phi)*PI/180)), MAGENTA);
+			DrawLine((int)x, (int)y, (int)(x+20*cos((90+j3_phi+j2_phi+j1_phi)*PI/180)), (int)(y-20*sin((90+j3_phi+j2_phi+j1_phi)*PI/180)), MAGENTA);
 			/*draw frame*/
 			for(u=0;u<8;u++)
 			{
 				for(v=0;v<2;v++)
-					rectangle(x_cen-100+u*20,y_cen-150+v*50,x_cen-100+u*20+20,y_cen-150+v*50+50);
+					DrawRectangleLines(x_cen-100+u*20, y_cen-150+v*50, 20, 50, GREEN);
 			}
 			/*draw source*/
-			rectangle(x_cen-70,y_cen+20,x_cen-70+20,y_cen+20+50);
-
-			delay(15);
+			DrawRectangleLines(x_cen-70, y_cen+20, 20, 50, GREEN);
+			EndDrawing();
 //			if(j==0)
 //				delay(100);
 	}
 	/* clean up */
-	closegraph();
+	CloseWindow();
 }
-
