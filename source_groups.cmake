@@ -3,6 +3,7 @@ set(PROJECT_SOURCES
     src/KinematicsCalculator.cpp
     src/MenuController.cpp
     src/main.cpp
+    src/RayButton.cpp
     src/RunMode.cpp
     src/ScaraArm.cpp
     src/Trajectory.cpp
@@ -15,6 +16,7 @@ set(PROJECT_HEADERS
     src/AppState.h
     src/KinematicsCalculator.h
     src/MenuController.h
+    src/RayButton.h
     src/RecordMode.h
     src/RunMode.h
     src/ScaraArm.h

@@ -3,9 +3,12 @@
 void RunMode::Reset()
 {
     m_curIndex = 0;
+    m_curAnimAngle.theta1 = 0.f;
+    m_curAnimAngle.theta2 = 0.f;
+    m_curAnimAngle.theta3 = 0.f;
 }
 
-void RunMode::Update(Trajectory &tracjectory, ScaraArm &arm)
+void RunMode::Update(Trajectory &tracjectory, ScaraArm &arm, WorkArea& area)
 {
     const auto &motionArr = tracjectory.Data();
 
@@ -26,6 +29,7 @@ void RunMode::Update(Trajectory &tracjectory, ScaraArm &arm)
     // if motion complete, switch to next index
     if (m_curAnimAngle == targetAngle)
     {
+        area.MarkComplete(arm.GetEndWorldPos());
         m_curIndex += 1;
     }
 }

@@ -2,15 +2,56 @@
 
 void WorkArea::Draw(Vector2 origin, float radius)
 {
-    DrawCircleLines(origin.x, origin.y, (int)(radius), WHITE);
+    DrawCircle(origin.x, origin.y, (int)(radius), BEIGE);
 
+    const int kGridRows = 2;
+    const int kGridCols = 8;
+    const float kCellWidth = 60;
+    const float kCellHeight = 120;
+
+    const float kTotalWidth = kCellWidth * kGridCols;
     /*draw frame*/
-    for(int u=0;u<8;u++)
+    for (int u = 0; u < kGridCols; u++)
     {
-        for(int v=0;v<2;v++)
-            DrawRectangleLines(origin.x-100+u*20, origin.y-150+v*50, 20, 50, GREEN);
+        for (int v = 0; v < kGridRows; v++)
+        {
+            Vector2 cellPos{ origin.x - kTotalWidth/2.f, origin.y - 300 };
+
+            cellPos.x += u * kCellWidth;
+            cellPos.y += v * kCellHeight;
+
+            if (IsMarkedComplete({cellPos.x, cellPos.y, kCellWidth, kCellHeight}))
+            {
+                DrawRectangle(cellPos.x, cellPos.y, kCellWidth, kCellHeight, LIME);
+                DrawRectangleLines(cellPos.x, cellPos.y, kCellWidth, kCellHeight, DARKGREEN);
+            }
+            else
+            {
+                DrawRectangleLines(cellPos.x, cellPos.y, kCellWidth, kCellHeight, DARKGREEN);
+            }
+        }
     }
 
     /*draw source*/
-    DrawRectangleLines(origin.x-70, origin.y+20, 20, 50, GREEN);
+    DrawRectangleLines(origin.x - kCellWidth/2.f, origin.y + 160, kCellWidth, kCellHeight, DARKGREEN);
+}
+
+void WorkArea::MarkComplete(Vector2 coord)
+{
+    m_completedCoord.push_back(coord);
+}
+
+void WorkArea::Reset()
+{
+    m_completedCoord.clear();
+}
+
+bool WorkArea::IsMarkedComplete(Rectangle rect)
+{
+    for (auto& item : m_completedCoord)
+    {
+        if (CheckCollisionPointRec(item, rect))
+            return true;
+    }
+    return false;
 }

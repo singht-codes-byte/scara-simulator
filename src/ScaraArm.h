@@ -10,6 +10,7 @@ public:
 	void SetJointAngle(int index, float value);
 	void UpdatePoseFromJoints();
 
+	Vector2 GetEndWorldPos();
     float GetTotalLength() const;
     
 	void Draw() const;
@@ -18,6 +19,10 @@ public:
 	float L1() const;
 	float L2() const;
 	float L3() const;
+
+protected:
+	void DrawArm(Vector2 start, Vector2 end, float thickness) const;
+	void DrawEnd(Vector2 start) const;
 
 private:
 	float m_l1;
@@ -31,6 +36,4 @@ private:
 	Vector2 m_joint1;
 	Vector2 m_joint2;
 	Vector2 m_joint3;
-	Vector2 m_endEffectorL;
-	Vector2 m_endEffectorR;
 };
