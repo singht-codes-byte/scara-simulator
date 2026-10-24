@@ -18,12 +18,13 @@ public:
     void Update(AppState *state) override;
     void OnExit() override;
 
+protected:
     void RunAnimation();
 
 private:
     int m_curIndex{0};
     KinematicsCalculator::JointAngles m_curAnimAngle{0.f, 0.f, 0.f};
-    Trajectory &tracjectory;
+    Trajectory &trajectory;
     ScaraArm &arm;
     WorkArea &area;
     std::unique_ptr<Button> backButton;
