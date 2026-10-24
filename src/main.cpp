@@ -4,12 +4,11 @@
 #include "Trajectory.h"
 #include "WorkArea.h"
 #include "RunMode.h"
-#include "RayButton.h"
+#include "IdleMode.h"
+#include "RecordMode.h"
 
 int main()
 {
-	const int kFontSize = 30;
-
 	AppState state;
 
 	InitWindow(1024, 768, "SCARA Simulator");
@@ -60,69 +59,21 @@ int main()
 	}
 
 	WorkArea background;
-	RunMode runMode;
-	Button recordButton("Record", {20, 120, 140, 40});
-	Button runButton("Run", {180, 120, 140, 40});
-	Button backButton("Back", {(float)GetScreenWidth() - 160, 20, 140, 40});
 
-	state.SetMode(AppState::Mode::Idle);
+	auto idleMode = std::make_unique<IdleMode>();
+	auto runMode = std::make_unique<RunMode>(trajectory, arm, background);
+	auto recordMode = std::make_unique<RecordMode>();
+
+	state.RegisterMode(AppState::Mode::Idle, std::move(idleMode));
+	state.RegisterMode(AppState::Mode::Run, std::move(runMode));
+	state.RegisterMode(AppState::Mode::Record, std::move(recordMode));
+
 	while (!WindowShouldClose() && !IsKeyPressed(KEY_ESCAPE))
 	{
 		BeginDrawing();
 		ClearBackground(LIGHTGRAY);
 
-		switch (state.GetMode())
-		{
-		case AppState::Mode::Idle:
-		{
-			DrawText("SCARA Simulator", 20, 80, kFontSize, BLACK);
-
-			if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
-			{
-				const Vector2 mouse = GetMousePosition();
-				if (recordButton.isClicked(mouse))
-				{
-					state.SetMode(AppState::Mode::Record);
-				}
-				else if (runButton.isClicked(mouse))
-				{
-					runMode.Reset();
-					state.SetMode(AppState::Mode::Run);
-				}
-			}
-			recordButton.draw();
-			runButton.draw();
-
-			break;
-		}
-		case AppState::Mode::Record:
-		{
-			if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
-			{
-				const Vector2 mouse = GetMousePosition();
-				if (backButton.isClicked(mouse))
-					state.SetMode(AppState::Mode::Idle);
-			}
-			backButton.draw();
-			break;
-		}
-		case AppState::Mode::Run:
-		{
-			background.Draw(origin, arm.GetTotalLength() + 20);
-
-			runMode.Update(trajectory, arm, background);
-			arm.Draw();
-
-			if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
-			{
-				const Vector2 mouse = GetMousePosition();
-				if (backButton.isClicked(mouse))
-					state.SetMode(AppState::Mode::Idle);
-			}
-			backButton.draw();
-			break;
-		}
-		}
+		state.Update();
 
 		EndDrawing();
 	}

@@ -1,7 +1,9 @@
 #include "WorkArea.h"
 
-void WorkArea::Draw(Vector2 origin, float radius)
+void WorkArea::Draw(float radius)
 {
+    Vector2 origin{(float)GetScreenWidth() / 2, (float)GetScreenHeight() / 2};
+
     DrawCircle(origin.x, origin.y, (int)(radius), BEIGE);
 
     const int kGridRows = 2;
@@ -15,7 +17,7 @@ void WorkArea::Draw(Vector2 origin, float radius)
     {
         for (int v = 0; v < kGridRows; v++)
         {
-            Vector2 cellPos{ origin.x - kTotalWidth/2.f, origin.y - 300 };
+            Vector2 cellPos{origin.x - kTotalWidth / 2.f, origin.y - 300};
 
             cellPos.x += u * kCellWidth;
             cellPos.y += v * kCellHeight;
@@ -33,7 +35,7 @@ void WorkArea::Draw(Vector2 origin, float radius)
     }
 
     /*draw source*/
-    DrawRectangleLines(origin.x - kCellWidth/2.f, origin.y + 160, kCellWidth, kCellHeight, DARKGREEN);
+    DrawRectangleLines(origin.x - kCellWidth / 2.f, origin.y + 160, kCellWidth, kCellHeight, DARKGREEN);
 }
 
 void WorkArea::MarkComplete(Vector2 coord)
@@ -48,7 +50,7 @@ void WorkArea::Reset()
 
 bool WorkArea::IsMarkedComplete(Rectangle rect)
 {
-    for (auto& item : m_completedCoord)
+    for (auto &item : m_completedCoord)
     {
         if (CheckCollisionPointRec(item, rect))
             return true;

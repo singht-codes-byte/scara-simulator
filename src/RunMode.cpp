@@ -1,6 +1,13 @@
 #include "RunMode.h"
 
-void RunMode::Reset()
+RunMode::RunMode(Trajectory &tracjectory, ScaraArm &arm, WorkArea &area)
+    : tracjectory(tracjectory), arm(arm), area(area)
+{
+    backButton = std::make_unique<Button>(
+        "Back", Rectangle{(float)GetScreenWidth() - 160, 20, 140, 40});
+}
+
+void RunMode::OnEnter()
 {
     m_curIndex = 0;
     m_curAnimAngle.theta1 = 0.f;
@@ -8,7 +15,24 @@ void RunMode::Reset()
     m_curAnimAngle.theta3 = 0.f;
 }
 
-void RunMode::Update(Trajectory &tracjectory, ScaraArm &arm, WorkArea& area)
+void RunMode::Update(AppState *state)
+{
+    area.Draw(arm.GetTotalLength() + 20);
+
+    RunAnimation();
+
+    arm.Draw();
+
+    if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
+    {
+        const Vector2 mouse = GetMousePosition();
+        if (backButton->isClicked(mouse))
+            state->SetMode(AppState::Mode::Idle);
+    }
+    backButton->draw();
+}
+
+void RunMode::RunAnimation()
 {
     const auto &motionArr = tracjectory.Data();
 
@@ -32,4 +56,8 @@ void RunMode::Update(Trajectory &tracjectory, ScaraArm &arm, WorkArea& area)
         area.MarkComplete(arm.GetEndWorldPos());
         m_curIndex += 1;
     }
+}
+
+void RunMode::OnExit()
+{
 }
