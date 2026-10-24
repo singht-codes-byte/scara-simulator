@@ -140,8 +140,10 @@ void RecordMode::OnClearButton()
 void RecordMode::OnAreaMouseClicked(Vector2 coord)
 {
     coord.x = coord.x - GetScreenWidth() / 2;
-    coord.y = coord.y - GetScreenHeight() / 2;
-    m_curAnimAngle = KinematicsCalculator::InverseKinematics(coord.x, -coord.y, arm.L1(), arm.L2(), arm.L3());
+    coord.y = GetScreenHeight() / 2 - coord.y;
+    m_curAnimAngle = KinematicsCalculator::InverseKinematics(coord.x, coord.y, arm.L1(), arm.L2(), arm.L3(), true);
+    // round the numbers, stick to pixels
+    m_curAnimAngle = { std::roundf(m_curAnimAngle.theta1), std::roundf(m_curAnimAngle.theta2), std::roundf(m_curAnimAngle.theta3) };
 }
 
 void RecordMode::UpdateInfo()

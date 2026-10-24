@@ -36,7 +36,7 @@ namespace
 	{
 		const float maximumReach = firstLength + secondLength;
 		const float minimumReach = std::fabs(firstLength - secondLength);
-		const float tolerance = kReachabilityEpsilon * std::max(1.0f, maximumReach);
+		const float tolerance = kReachabilityEpsilon/* * std::max(1.0f, maximumReach)*/;
 		return distance >= minimumReach - tolerance &&
 			   distance <= maximumReach + tolerance;
 	}
@@ -78,20 +78,37 @@ KinematicsCalculator::JointAngles KinematicsCalculator::InverseKinematics(
 	float x, float y, float l1, float l2, float l3, bool elbowUp, float toolAngleDeg)
 {
 	const JointAngles invalidSolution{0.0f, 0.0f, 0.0f};
-	if (!std::isfinite(x) || !std::isfinite(y) ||
-		!IsFiniteNonnegative(l1) || !IsFiniteNonnegative(l2) ||
-		!IsFiniteNonnegative(l3) || !std::isfinite(toolAngleDeg))
-	{
-		return invalidSolution;
-	}
 
-	const float toolAngle = DegreesToRadians(toolAngleDeg);
-	const float wristX = x - l3 * std::cos(toolAngle);
-	const float wristY = y - l3 * std::sin(toolAngle);
-	const float wristDistance = std::hypot(wristX, wristY);
+	float requestedToolAngle = DegreesToRadians(toolAngleDeg);
+
+	float toolAngle = requestedToolAngle;
+	float wristX = x - l3 * std::cos(toolAngle);
+	float wristY = y - l3 * std::sin(toolAngle);
+	float wristDistance = std::hypot(wristX, wristY);
 
 	if (!IsWithinReach(wristDistance, l1, l2))
-		return invalidSolution;
+	{
+		// Search for a reachable tool orientation.
+		bool found = false;
+
+		for (int angle = 0; angle < 360; ++angle)
+		{
+			toolAngle = DegreesToRadians(static_cast<float>(angle));
+
+			wristX = x - l3 * std::cos(toolAngle);
+			wristY = y - l3 * std::sin(toolAngle);
+			wristDistance = std::hypot(wristX, wristY);
+
+			if (IsWithinReach(wristDistance, l1, l2))
+			{
+				found = true;
+				break;
+			}
+		}
+
+		if (!found)
+			return invalidSolution;
+	}
 
 	float theta1 = 0.0f;
 	float theta2 = 0.0f;
