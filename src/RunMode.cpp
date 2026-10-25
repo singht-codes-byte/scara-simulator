@@ -1,68 +1,54 @@
 #include "RunMode.h"
 #include "TrajectorySerializer.h"
+#include <sstream>
 
 RunMode::RunMode(Trajectory &tracjectory, ScaraArm &arm, WorkArea &area)
     : trajectory(tracjectory), arm(arm), area(area)
 {
     backButton = std::make_unique<Button>(
-        "Back", Rectangle{(float)GetScreenWidth() - 160, 20, 140, 40});
+        "Back", Rectangle{(float)GetScreenWidth() - 160, 20, 140, 40}, BROWN);
 }
 
 void RunMode::OnEnter()
 {
-	m_curIndex = 0;
-	m_curAnimAngle.theta1 = 0.f;
-	m_curAnimAngle.theta2 = 0.f;
-	m_curAnimAngle.theta3 = 0.f;
-	area.Reset();
+    m_curIndex = 0;
+    m_curAnimAngle.theta1 = 0.f;
+    m_curAnimAngle.theta2 = 0.f;
+    m_curAnimAngle.theta3 = 0.f;
+    area.Reset();
 
-	TrajectorySerializer serializer;
-	if (serializer.LoadBinary("scaramotion.bin", trajectory) && trajectory.Data().size() > 0)
-	{
-		return; // loaded successfully
-	}
+    TrajectorySerializer serializer;
+    if (serializer.LoadBinary("scaramotion.bin", trajectory) && trajectory.Data().size() > 0)
+    {
+        return; // loaded successfully
+    }
 
-	// if data not availale load dummy data
-	const float testPoses[][3] =
-	{
-		{184, 125, 51},
-		{93, -123, 30}, // 1
-		{184, 125, 51},
-		{93, -65, -28}, // 2
-		{184, 125, 51},
-		{31, 122, 27}, // 3
-		{184, 125, 51},
-		{53, 63, 64}, // 4
-		{184, 125, 51},
-		{118, -137, 19}, // 5
-		{184, 125, 51},
-		{113, -74, -39}, // 6
-		{184, 125, 51},
-		{62, 136, -19}, // 7
-		{184, 125, 51},
-		{67, 74, 39}, // 8
-		{184, 125, 51},
-		{149, -121, -28}, // 9
-		{184, 125, 51},
-		{128, -64, -63}, // 10
-		{184, 125, 51},
-		{87, 122, -28}, // 11
-		{184, 125, 51},
-		{87, 65, 28}, // 12
-		{184, 125, 51},
-		{164, -94, -70}, // 13
-		{184, 125, 51},
-		{130, -21, -108}, // 14
-		{184, 125, 51},
-		{109, 93, -22}, // 15
-		{184, 125, 51},
-		{114, 27, 39}, // 16
-		{184, 125, 51} };
+    // if data not availale load demo data
+    const float testPoses[][3] =
+        {
+            {-131, 90, 41},
+            {-250, 41, 32},
+            {-250, 103, -33},
+            {-271, 68, 23},
+            {-266, 126, -41},
+            {-290, 87, 23},
+            {-287, 141, -35},
+            {-303, 86, 37},
+            {-312, 148, -17},
+            {-316, 83, 53},
+            {-336, 133, 25},
+            {-253, -84, -24},
+            {-257, -138, 34},
+            {-270, -69, -20},
+            {-274, -127, 41},
+            {-284, -57, -20},
+            {-292, -105, 36}};
 
-	for (const auto& pose : testPoses)
-	{
-		trajectory.AddPose(pose[0], pose[1], pose[2]);
-	}
+    trajectory.Clear();
+    for (const auto &pose : testPoses)
+    {
+        trajectory.AddPose(pose[0], pose[1], pose[2]);
+    }
 }
 
 void RunMode::Update(AppState *state)
@@ -72,6 +58,8 @@ void RunMode::Update(AppState *state)
     RunAnimation();
 
     arm.Draw();
+
+    UpdateInfo();
 
     if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
     {
@@ -106,6 +94,21 @@ void RunMode::RunAnimation()
         area.MarkComplete(arm.GetEndWorldPos());
         m_curIndex += 1;
     }
+}
+
+void RunMode::UpdateInfo()
+{
+    const int kFontSize = 20;
+
+    DrawText("RUN MODE", 20, 40, kFontSize + 10, BLACK);
+
+    std::stringstream indexInfo;
+    indexInfo << "Steps (Cur/Total) : " << m_curIndex << " / " << (int)trajectory.Data().size();
+    DrawText(indexInfo.str().c_str(), 20, GetScreenHeight() - 100, kFontSize, BLACK);
+
+    std::stringstream angleInfo;
+    angleInfo << "Angles Degree J1 = " << m_curAnimAngle.theta1 << " J2 = " << m_curAnimAngle.theta2 << " J3 = " << m_curAnimAngle.theta3;
+    DrawText(angleInfo.str().c_str(), 20, GetScreenHeight() - 50, kFontSize, BLACK);
 }
 
 void RunMode::OnExit()

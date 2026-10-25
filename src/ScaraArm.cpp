@@ -73,9 +73,6 @@ void ScaraArm::Draw() const
 	x = x + m_joint3.x;
 	y = y - m_joint3.y;
 	DrawEnd({ x, y });
-
-	DrawText(TextFormat("END EFFECTOR x = %f and y = %f", m_joint3.x + m_joint2.x + m_joint1.x, m_joint3.y + m_joint2.y + m_joint1.y), 10, 450, 10, WHITE);
-	DrawText(TextFormat("THETA1 = %f THETA2 = %f THETA3 = %f", m_theta1, m_theta2, m_theta3), 10, 460, 10, WHITE);
 }
 
 float ScaraArm::L1() const

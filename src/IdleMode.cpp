@@ -3,8 +3,8 @@
 
 IdleMode::IdleMode()
 {
-    recordButton = std::make_unique<Button>("Record", Rectangle{20, 120, 140, 40});
-    runButton = std::make_unique<Button>("Run", Rectangle{180, 120, 140, 40});
+    recordButton = std::make_unique<Button>("Record", Rectangle{20, 120, 140, 40}, BEIGE);
+    runButton = std::make_unique<Button>("Run", Rectangle{180, 120, 140, 40}, BEIGE);
 }
 
 void IdleMode::OnEnter()

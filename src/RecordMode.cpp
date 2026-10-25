@@ -3,21 +3,21 @@
 #include <sstream>
 
 RecordMode::RecordMode(Trajectory& tracjectory, ScaraArm& arm, WorkArea& area)
-    : tracjectory(tracjectory), arm(arm), area(area)
+    : trajectory(tracjectory), arm(arm), area(area)
 {
     float buttonStart = 20;
     backButton = std::make_unique<Button>(
-        "Back", Rectangle{ (float)GetScreenWidth() - 160, buttonStart, 140, 40 });
+        "Back", Rectangle{ (float)GetScreenWidth() - 160, buttonStart, 140, 40 }, BROWN);
     saveButton = std::make_unique<Button>(
-        "Save", Rectangle{ (float)GetScreenWidth() - 160, buttonStart + 50, 140, 40 });
+        "Save", Rectangle{ (float)GetScreenWidth() - 160, buttonStart + 50, 140, 40 }, BLUE);
     clearButton = std::make_unique<Button>(
-        "Clear", Rectangle{ (float)GetScreenWidth() - 160, buttonStart + 100, 140, 40 });
+        "Clear", Rectangle{ (float)GetScreenWidth() - 160, buttonStart + 100, 140, 40 }, BLUE);
     nextButton = std::make_unique<Button>(
-        "Next", Rectangle{ (float)GetScreenWidth() - 160, buttonStart + 150, 140, 40 });
+        "Next", Rectangle{ (float)GetScreenWidth() - 160, buttonStart + 150, 140, 40 }, BLUE);
     prevButton = std::make_unique<Button>(
-        "Prev", Rectangle{ (float)GetScreenWidth() - 160, buttonStart + 200, 140, 40 });
+        "Prev", Rectangle{ (float)GetScreenWidth() - 160, buttonStart + 200, 140, 40 }, BLUE);
     updateButton = std::make_unique<Button>(
-        "Update Pos", Rectangle{ (float)GetScreenWidth() - 160, buttonStart + 250, 140, 40 });
+        "Update Pos", Rectangle{ (float)GetScreenWidth() - 160, buttonStart + 250, 140, 40 }, BLUE);
 }
 
 void RecordMode::OnEnter()
@@ -26,9 +26,9 @@ void RecordMode::OnEnter()
     m_curAnimAngle.theta1 = 0.f;
     m_curAnimAngle.theta2 = 0.f;
     m_curAnimAngle.theta3 = 0.f;
-    if (tracjectory.Data().size() > 0)
+    if (trajectory.Data().size() > 0)
     {
-        m_curAnimAngle = tracjectory.Data().at(m_curIndex);
+        m_curAnimAngle = trajectory.Data().at(m_curIndex);
     }
     area.Reset();
 }
@@ -91,18 +91,18 @@ void RecordMode::OnExit()
 void RecordMode::OnSaveButton()
 {
     TrajectorySerializer serializer;
-    serializer.SaveBinary("scaramotion.bin", tracjectory);
+    serializer.SaveBinary("scaramotion.bin", trajectory);
 }
 
 void RecordMode::OnNextButton()
 {
-    if (m_curIndex < tracjectory.Data().size())
+    if (m_curIndex < trajectory.Data().size())
     {
         ++m_curIndex; // can move past the end
     }
-    if (m_curIndex < tracjectory.Data().size())
+    if (m_curIndex < trajectory.Data().size())
     {
-        m_curAnimAngle = tracjectory.Data().at(m_curIndex);
+        m_curAnimAngle = trajectory.Data().at(m_curIndex);
     }
 }
 
@@ -111,26 +111,26 @@ void RecordMode::OnPrevButton()
     if (m_curIndex > 0)
     {
         --m_curIndex;
-        m_curAnimAngle = tracjectory.Data().at(m_curIndex);
+        m_curAnimAngle = trajectory.Data().at(m_curIndex);
     }
 }
 
 void RecordMode::OnUpdateButton()
 {
-    if (m_curIndex == tracjectory.Data().size())
+    if (m_curIndex == trajectory.Data().size())
     {
-        tracjectory.AddPose(m_curAnimAngle.theta1, m_curAnimAngle.theta2, m_curAnimAngle.theta3);
+        trajectory.AddPose(m_curAnimAngle.theta1, m_curAnimAngle.theta2, m_curAnimAngle.theta3);
         ++m_curIndex;
     }
-    else if (m_curIndex < tracjectory.Data().size())
+    else if (m_curIndex < trajectory.Data().size())
     {
-        tracjectory.ModifyPose(m_curIndex, m_curAnimAngle.theta1, m_curAnimAngle.theta2, m_curAnimAngle.theta3);
+        trajectory.ModifyPose(m_curIndex, m_curAnimAngle.theta1, m_curAnimAngle.theta2, m_curAnimAngle.theta3);
     }
 }
 
 void RecordMode::OnClearButton()
 {
-    tracjectory.Clear();
+    trajectory.Clear();
     m_curIndex = 0;
     m_curAnimAngle.theta1 = 0.f;
     m_curAnimAngle.theta2 = 0.f;
@@ -156,7 +156,7 @@ void RecordMode::UpdateInfo()
     DrawText("Rotate Joint3 Z/X", 20, 140, kFontSize, BLACK);
 
     std::stringstream indexInfo;
-    indexInfo << "Index (Cur/Total) : " << m_curIndex << " / " << (int)tracjectory.Data().size();
+    indexInfo << "Steps (Cur/Total) : " << m_curIndex << " / " << (int)trajectory.Data().size();
     DrawText(indexInfo.str().c_str(), 20, GetScreenHeight() - 100, kFontSize, BLACK);
 
     std::stringstream angleInfo;

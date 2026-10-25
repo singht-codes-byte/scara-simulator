@@ -40,7 +40,7 @@ private:
     std::unique_ptr<Button> prevButton;
     std::unique_ptr<Button> updateButton;
 
-    Trajectory& tracjectory;
+    Trajectory& trajectory;
     ScaraArm& arm;
     WorkArea& area;
 

@@ -1,19 +1,35 @@
 #include "RayButton.h"
 
-Button::Button(const std::string& label, Rectangle rect)
-	: label(label), rect(rect)
+Button::Button(const std::string& label, Rectangle rect, Color color)
+	: label(label), rect(rect), color(color)
 {}
 
-bool Button::isClicked(Vector2 mouse) const
+bool Button::isClicked(Vector2 mouse)
 {
 	if (CheckCollisionPointRec(mouse, rect))
+	{
+		pressed = true;
 		return true;
+	}
 	return false;
 }
 
-void Button::draw() const
+void Button::draw()
 {
-	DrawRectangleRec(rect, BEIGE);
+	if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT))
+	{
+		pressed = false;
+	}
+	// shadow
+	DrawRectangleRounded({ rect.x, rect.y+5, rect.width, rect.height }, 0.25f, 12, DARKGRAY);
+	if (pressed)
+	{
+		DrawRectangleRounded({ rect.x, rect.y + 5, rect.width, rect.height }, 0.25f, 12, color);
+	}
+	else
+	{
+		DrawRectangleRounded(rect, 0.25f, 12, color);
+	}
 
 	int fontSize = 20;
 	int textWidth = MeasureText(label.c_str(), fontSize);

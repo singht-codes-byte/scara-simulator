@@ -7,10 +7,12 @@ class Button {
 protected:
 	Rectangle rect;
 public:
-	Button(const std::string& label, Rectangle rect);
-	bool isClicked(Vector2 mouse) const;
-	virtual void draw() const;
+	Button(const std::string& label, Rectangle rect, Color color=LIGHTGRAY);
+	bool isClicked(Vector2 mouse);
+	virtual void draw();
 	std::string label;
+	Color color{ LIGHTGRAY };
+	bool pressed{ false };
 };
 
 class GlyphButton : public Button {

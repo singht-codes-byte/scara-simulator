@@ -20,6 +20,7 @@ public:
 
 protected:
     void RunAnimation();
+    void UpdateInfo();
 
 private:
     int m_curIndex{0};
